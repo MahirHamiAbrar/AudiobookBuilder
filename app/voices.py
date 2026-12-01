@@ -24,6 +24,12 @@ VOICES = [
 ]
 _BY_ID = {voice.id: voice for voice in VOICES}
 
+SAMPLE_LINES = {
+    "bn": "নমস্কার, আমি আপনার বইটি পড়ে শোনাব। চলুন শুরু করি।",
+    "en": "Hello, I will be reading your book today. Let's begin.",
+}
+
+
 def voices_for(language: str | None = None) -> list[dict]:
     return [asdict(v) for v in VOICES if language in (None, "", v.language)]
 

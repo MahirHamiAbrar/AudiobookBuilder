@@ -1,6 +1,7 @@
 const $ = (id) => document.getElementById(id);
 const state = { file: null, mode: "verbatim", lang: "bn", voice: null, voices: {}, modes: [], info: null, busy: false };
 const LANG_NAMES = { bn: "Bangla", en: "English" };
+let sampleAudio = null;
 
 async function api(path, options) {
   const response = await fetch(path, options);
@@ -93,16 +94,33 @@ async function loadVoices() {
   for (const voice of list) {
     const row = document.createElement("label");
     row.className = "voice";
-    row.innerHTML = `<input type="radio" name="voice"><span class="name"></span><small></small>`;
+    row.innerHTML = `<input type="radio" name="voice"><span class="name"></span><button class="link" type="button">Listen</button><small></small>`;
     const input = row.querySelector("input");
     input.value = voice.id;
     input.checked = voice.id === state.voice;
     input.addEventListener("change", () => { state.voice = voice.id; refreshButton(); });
     row.querySelector(".name").textContent = voice.label;
     row.querySelector("small").textContent = voice.description;
+    row.querySelector("button").addEventListener("click", (e) => { e.preventDefault(); playSample(voice, e.target); });
     $("voices").appendChild(row);
   }
   refreshButton();
+}
+
+async function playSample(voice, button) {
+  if (sampleAudio) sampleAudio.pause();
+  button.textContent = "Loading";
+  try {
+    const response = await fetch(`/api/voices/sample?voice=${encodeURIComponent(voice.id)}&speed=${$("speed").value}`);
+    if (!response.ok) throw new Error("Could not play the sample");
+    sampleAudio = new Audio(URL.createObjectURL(await response.blob()));
+    sampleAudio.onended = () => { button.textContent = "Listen"; };
+    button.textContent = "Playing";
+    await sampleAudio.play();
+  } catch (error) {
+    button.textContent = "Listen";
+    setStatus(error.message, true);
+  }
 }
 
 for (const button of $("lang").children) {

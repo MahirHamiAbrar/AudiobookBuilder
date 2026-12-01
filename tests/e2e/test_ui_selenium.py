@@ -100,6 +100,7 @@ def test_build_play_read_script_and_delete(browser, server):
 
     book = wait(browser, 30).until(EC.presence_of_element_located((By.CSS_SELECTOR, "#books .book")))
     assert book.find_element(By.CSS_SELECTOR, ".book-title").text == "Tea notes"
+    assert "Done" in browser.find_element(By.ID, "status").text
     assert "English" in book.find_element(By.CSS_SELECTOR, ".meta").text
     assert book.find_element(By.TAG_NAME, "audio").get_attribute("src").endswith("/audio")
 

@@ -111,7 +111,7 @@ pull request.
 ## Git workflow
 
 - `main` is always working. Every change goes through a pull request from a short-lived branch.
-- Branch names follow `feature/<name>`, `test/<name>`, `ci/<name>` and `docs/<name>`.
+- Branch names follow `feature/<name>`, `fix/<name>`, `test/<name>`, `ci/<name>` and `docs/<name>`.
 - Commit messages follow Conventional Commits (`feat:`, `test:`, `fix:`, `docs:`, `ci:`, `refactor:`). Test commits
   come before the code that makes them pass.
 

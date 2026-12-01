@@ -39,6 +39,12 @@ def test_info_and_voices(client):
     assert len(client.get("/api/voices", params={"language": "bn"}).json()) == 4
 
 
+def test_voice_sample(client):
+    r = client.get("/api/voices/sample", params={"voice": EN_VOICE})
+    assert r.status_code == 200 and r.content[:4] == b"RIFF"
+    assert client.get("/api/voices/sample", params={"voice": "x"}).status_code == 404
+
+
 def test_full_build_then_library(client):
     r = build(client, title="Notes")
     assert r.status_code == 202

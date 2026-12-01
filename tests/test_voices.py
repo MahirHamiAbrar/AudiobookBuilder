@@ -1,6 +1,6 @@
 import pytest
 
-from app.voices import get_voice, voices_for
+from app.voices import LANGUAGES, SAMPLE_LINES, get_voice, voices_for
 
 
 def test_four_voices_per_language():
@@ -18,3 +18,6 @@ def test_get_voice_and_unknown_voice():
     with pytest.raises(ValueError):
         get_voice("nobody")
 
+
+def test_every_language_has_a_sample_line():
+    assert set(SAMPLE_LINES) == set(LANGUAGES)

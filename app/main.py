@@ -137,6 +137,15 @@ def create_app(store=None, llm=None, engine=None) -> FastAPI:
         return FileResponse(store.audio_path(found), media_type="audio/wav",
                             filename=f"{name}.wav" if download else None)
 
+    @app.get("/api/books/{book_id}/mp3")
+    def mp3(book_id: str):
+        from pydub import AudioSegment   # calls ffmpeg under the hood
+        found = book_or_404(book_id)
+        out = store.audio_path(found).with_suffix(".mp3")
+        if not out.exists():
+            AudioSegment.from_wav(store.audio_path(found)).export(out, format="mp3", bitrate="64k")
+        return FileResponse(out, media_type="audio/mpeg", filename=f"{found['title']}.mp3")
+
     @app.delete("/api/books/{book_id}", status_code=204)
     def delete(book_id: str):
         if not store.delete_book(book_id):

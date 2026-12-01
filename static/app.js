@@ -18,10 +18,10 @@ function setStatus(text, isError = false) {
   $("status").className = "status" + (isError ? " err" : "");
 }
 
-function refreshButton() {
+function refreshButton(keepStatus = false) {
   const needsText = state.mode === "custom" && !$("instructions").value.trim();
   $("go").disabled = state.busy || !state.file || !state.voice || needsText;
-  if (!state.busy) {
+  if (!state.busy && !keepStatus) {
     if (!state.file) setStatus("Pick a file to start");
     else if (needsText) setStatus("Tell it what to make");
     else setStatus("Ready when you are · Ctrl + Enter");
@@ -186,8 +186,7 @@ async function build() {
     $("progress").hidden = true;
   } finally {
     state.busy = false;
-    $("go").disabled = false;
-    refreshButton();
+    refreshButton(true);   // keep the success or error message on screen
   }
 }
 $("go").addEventListener("click", build);

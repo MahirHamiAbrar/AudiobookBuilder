@@ -59,8 +59,30 @@ class NarrationStrategy(ABC):
         return Narration(title=title or "Untitled audiobook", chunks=chunks)
 
 
+def split_sections(text: str, limit: int = 6000) -> list[str]:
+    """Cut long text at paragraph breaks so each request stays well inside the model's output limit."""
+    sections, current = [], ""
+    for paragraph in text.split("\n\n"):
+        while len(paragraph) > limit:          # one huge paragraph: cut at the last sentence end
+            cut = max(paragraph.rfind(mark, 0, limit) for mark in "।.?!") + 1 or limit
+            sections.append(paragraph[:cut].strip())
+            paragraph = paragraph[cut:].strip()
+        if current and len(current) + len(paragraph) + 2 > limit:
+            sections.append(current)
+            current = paragraph
+        else:
+            current = f"{current}\n\n{paragraph}" if current else paragraph
+    if current.strip():
+        sections.append(current)
+    return sections
+
+
 class WordForWordStrategy(NarrationStrategy):
+    """Verbatim output is as long as the input, so long documents are sent in sections."""
     key, label = "verbatim", "Word for word"
+
+    def sections(self, text):
+        return split_sections(text)
 
     def instructions(self, language):
         return (f"You are preparing a document to be read aloud as an audiobook in {language}. "

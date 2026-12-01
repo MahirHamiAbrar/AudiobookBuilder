@@ -1,0 +1,9 @@
+fastapi>=0.110
+uvicorn>=0.29
+python-multipart>=0.0.9
+pydantic>=2.6
+numpy>=1.26
+soundfile>=0.12
+pypdf>=4.0
+google-genai>=1.0
+# Orus TTS itself needs torch (CPU build is enough); not needed for tests

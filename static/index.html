@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Audiobook Builder</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=Hind+Siliguri:wght@400;500&family=IBM+Plex+Sans:wght@400;500&family=IBM+Plex+Mono&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Audiobook Builder</h1>
+      <p class="lede">Give it a document and get back something you can listen to on the bus. Scripts are written by Gemini and read aloud by Orus TTS on this computer.</p>
+    </div>
+    <span class="pill" id="engine">…</span>
+  </header>
+
+  <div class="grid">
+    <main>
+      <section class="step">
+        <p class="eyebrow"><span class="num">1</span> Your document</p>
+        <label class="drop" id="drop" for="file">
+          <input type="file" id="file" accept=".txt,.md,.markdown,.pdf">
+          <span class="drop-empty" id="dropEmpty">
+            <span class="drop-title">Drop a file here, or <u>choose one</u></span>
+            <span class="drop-sub" id="formats">TXT, Markdown or PDF</span>
+          </span>
+          <span class="drop-full" id="dropFull" hidden>
+            <span class="drop-title" id="fileName"></span>
+            <span class="drop-sub" id="fileMeta"></span>
+          </span>
+        </label>
+      </section>
+
+      <section class="step">
+        <p class="eyebrow"><span class="num">2</span> How should it be read?</p>
+        <div class="modes" id="modes" role="radiogroup" aria-label="Conversion mode"></div>
+        <div class="custom" id="customBox" hidden>
+          <label for="instructions">What should it make from your document?</label>
+          <textarea id="instructions" rows="3" maxlength="1000" placeholder="For example: a five minute story version for a ten year old, keeping the main facts"></textarea>
+        </div>
+      </section>
+
+      <section class="step">
+        <p class="eyebrow"><span class="num">3</span> Build</p>
+        <div class="field-line">
+          <label for="title">Title <span class="opt">optional, we will suggest one</span></label>
+          <input id="title" maxlength="120" placeholder="Untitled audiobook">
+        </div>
+        <div class="bar">
+          <span class="status" id="status" aria-live="polite">Pick a file to start</span>
+          <button class="go" id="go" disabled>Build audiobook</button>
+        </div>
+        <div class="progress" id="progress" hidden>
+          <ol class="stages">
+            <li data-stage="writing">Writing the script</li>
+            <li data-stage="recording">Recording <span id="recCount"></span></li>
+            <li data-stage="saving">Putting it together</li>
+          </ol>
+          <div class="track"><div class="fill" id="fill"></div></div>
+        </div>
+      </section>
+
+      <section class="library">
+        <div class="lib-head">
+          <p class="eyebrow">Library</p>
+          <span class="count" id="libCount"></span>
+        </div>
+        <div id="books"><p class="empty">Finished audiobooks will be kept here, even after you close the page.</p></div>
+      </section>
+    </main>
+
+    <aside>
+      <section>
+        <p class="eyebrow">Narration language</p>
+        <span class="seg" id="lang" role="radiogroup" aria-label="Narration language">
+          <button data-v="bn" class="on" role="radio" aria-checked="true">বাংলা</button>
+          <button data-v="en" role="radio" aria-checked="false">English</button>
+        </span>
+        <p class="hint">The script is written in this language. Documents in the other language are translated.</p>
+      </section>
+      <section>
+        <p class="eyebrow">Voice</p>
+        <div class="voices" id="voices" role="radiogroup" aria-label="Voice"></div>
+      </section>
+      <section>
+        <p class="eyebrow">Delivery</p>
+        <label for="speed">Speed <span id="speedVal"></span></label>
+        <input id="speed" type="range" min="0.7" max="1.3" step="0.01" value="0.93">
+        <p class="hint">0.93 sounds the most natural</p>
+      </section>
+      <section class="how">
+        <p class="eyebrow">How it works</p>
+        <p>Your file is turned into plain text, Gemini writes a script in short parts, and each part is spoken by the Orus model. The parts are joined into one WAV file you can keep.</p>
+      </section>
+    </aside>
+  </div>
+  <footer>Orus TTS 1.0 Mini Beta · CSE 3206 project</footer>
+</div>
+<template id="bookTpl">
+  <article class="book">
+    <div class="book-top">
+      <h3 class="book-title"></h3>
+      <div class="actions">
+        <a class="link dl">Download</a>
+        <button class="link toggle">Script</button>
+        <button class="link rename">Rename</button>
+        <button class="link del">Delete</button>
+      </div>
+    </div>
+    <p class="meta"></p>
+    <audio controls preload="none"></audio>
+    <div class="script" hidden></div>
+  </article>
+</template>
+<script src="app.js"></script>
+</body>
+</html>

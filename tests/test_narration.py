@@ -3,7 +3,8 @@ from unittest.mock import MagicMock
 import pytest
 
 from app.narration import (CustomInstructionStrategy, FakeLLMClient, GeminiClient, ListenerFriendlyStrategy,
-                           MODES, Narration, NarrationError, WordForWordStrategy, make_strategy)
+                           MODES, Narration, NarrationError, WordForWordStrategy, make_strategy,
+                           split_sections)
 
 
 def fake_client(*results):
@@ -101,3 +102,31 @@ def test_gemini_needs_a_key():
 def test_fake_client_splits_sentences():
     result = FakeLLMClient().generate("", "আমি ভাত খাই। Then I sleep. Done?")
     assert result.chunks == ["আমি ভাত খাই।", "Then I sleep.", "Done?"]
+
+
+def test_split_sections_keeps_paragraphs_together():
+    text = "\n\n".join(["a" * 40] * 5)
+    sections = split_sections(text, limit=100)
+    assert sections == ["a" * 40 + "\n\n" + "a" * 40] * 2 + ["a" * 40]
+    assert split_sections("short", limit=100) == ["short"]
+
+
+def test_split_sections_cuts_a_huge_paragraph_at_sentence_ends():
+    sections = split_sections("এক দুই তিন। " * 30, limit=50)
+    assert all(len(s) <= 50 for s in sections)
+    assert all(s.endswith("।") for s in sections[:-1])
+
+
+def test_word_for_word_sends_long_documents_in_parts():
+    client = MagicMock()
+    client.generate.side_effect = lambda task, section: Narration(title="Long", chunks=[section[:5]])
+    text = "\n\n".join(["x" * 4000, "y" * 4000, "z" * 4000])
+    result = WordForWordStrategy().narrate(client, text, "en")
+    assert client.generate.call_count == 3
+    assert result.title == "Long" and result.chunks == ["xxxxx", "yyyyy", "zzzzz"]
+
+
+def test_rewriting_modes_send_the_document_once():
+    client = fake_client(Narration(title="T", chunks=["c"]))
+    ListenerFriendlyStrategy().narrate(client, "\n\n".join(["x" * 4000] * 3), "en")
+    assert client.generate.call_count == 1

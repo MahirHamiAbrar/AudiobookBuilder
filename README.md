@@ -21,7 +21,8 @@ This project was built for the CSE 3206 (Software Engineering Sessional) capston
     the key facts kept.
   - *Your instructions*: you say what to make, for example "a bedtime story for a six year old".
 - **Narration language**: Bangla or English. The script is written in the chosen language.
-- **Eight voices**, four Bangla and four English, chosen from the clearest Orus voices.
+- **Eight voices**, four Bangla and four English, chosen from the clearest Orus voices. Press **Listen** next to a
+  voice to hear a short sample before you choose.
 - **Speed control** from 0.7x to 1.3x (0.93x sounds the most natural).
 - **Live progress** while the script is written and each part is recorded.
 - **Library** that survives restarts: play, download, read the script, rename or delete each audiobook.
@@ -122,6 +123,7 @@ FastAPI publishes interactive documentation at http://localhost:8000/docs.
 |---|---|---|
 | GET | `/api/info` | modes, languages, limits and which engines are active |
 | GET | `/api/voices?language=bn` | voices for a language |
+| GET | `/api/voices/sample?voice=...` | a short spoken sample of a voice |
 | POST | `/api/jobs` | upload a document and start a build (multipart form) |
 | GET | `/api/jobs/{id}` | job status and progress |
 | GET | `/api/books` | the library |

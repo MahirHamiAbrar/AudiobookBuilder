@@ -19,3 +19,5 @@ jobs:
         run: pip install -r requirements-dev.txt
       - name: Unit tests with coverage
         run: pytest -m "not e2e" --cov=app --cov-report=term-missing --cov-fail-under=90
+      - name: Selenium end-to-end tests (headless Chrome)
+        run: pytest -m e2e -v

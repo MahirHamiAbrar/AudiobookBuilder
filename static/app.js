@@ -300,7 +300,7 @@ function setUpRevoice(node, book) {
   for (const voice of (state.voices[book.language] || []).filter((v) => v.id !== book.voice)) {
     const option = document.createElement("option");
     option.value = voice.id;
-    option.textContent = `${voice.label}, ${voice.description.toLowerCase()}`;
+    option.textContent = `${voice.label}: ${voice.description}`;
     select.appendChild(option);
   }
   node.querySelector(".change").addEventListener("click", () => { box.hidden = !box.hidden; });

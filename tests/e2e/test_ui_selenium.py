@@ -114,7 +114,7 @@ def test_build_play_read_script_and_delete(browser, server):
 
     book.find_element(By.CSS_SELECTOR, ".change").click()
     options = book.find_elements(By.CSS_SELECTOR, ".revoice select option")
-    assert len(options) == 3 and "US female" not in [o.text.split(",")[0] for o in options]   # same language, other voices
+    assert len(options) == 3 and "US female" not in [o.text.split(":")[0] for o in options]   # same language, other voices
     options[0].click()
     book.find_element(By.CSS_SELECTOR, ".revoice button").click()
     wait(browser, 30).until(lambda d: len(d.find_elements(By.CSS_SELECTOR, "#books .book")) == 2)

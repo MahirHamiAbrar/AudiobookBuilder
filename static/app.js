@@ -206,6 +206,26 @@ function voiceLabel(id) {
   return id.split("/").pop();
 }
 
+/* index of the part being spoken at a given second */
+function partAt(timings, seconds) {
+  let index = 0;
+  while (index + 1 < timings.length && timings[index + 1] <= seconds) index++;
+  return index;
+}
+
+function highlight(script, index) {
+  const lines = script.children;
+  if (!lines[index] || lines[index].classList.contains("now")) return;
+  for (const line of lines) line.classList.remove("now");
+  lines[index].classList.add("now");
+  if (!script.hidden) {   // keep the spoken line in view inside the transcript box, not the page
+    const line = lines[index];
+    if (line.offsetTop < script.scrollTop || line.offsetTop + line.offsetHeight > script.scrollTop + script.clientHeight) {
+      script.scrollTo({ top: line.offsetTop - script.clientHeight / 3, behavior: "smooth" });
+    }
+  }
+}
+
 async function loadBooks(freshId) {
   const books = await api("/api/books");
   $("libCount").textContent = books.length ? `${books.length} audiobook${books.length > 1 ? "s" : ""}` : "";
@@ -227,15 +247,26 @@ async function loadBooks(freshId) {
     node.querySelector("audio").src = `/api/books/${book.id}/audio`;
     node.querySelector(".dl").href = `/api/books/${book.id}/audio?download=true`;
     const script = node.querySelector(".script");
-    for (const chunk of book.chunks) {
+    const audio = node.querySelector("audio");
+    const toggle = node.querySelector(".toggle");
+    const showScript = (show) => {
+      script.hidden = !show;
+      toggle.textContent = show ? "Hide transcript" : "Transcript";
+    };
+    book.chunks.forEach((chunk, index) => {
       const p = document.createElement("p");
       p.textContent = chunk;
+      p.title = "Play from here";
+      p.addEventListener("click", () => {
+        audio.currentTime = (book.timings[index] || 0) + 0.01;
+        highlight(script, index);
+        audio.play().catch(() => { /* the browser may block autoplay; the seek still happened */ });
+      });
       script.appendChild(p);
-    }
-    node.querySelector(".toggle").addEventListener("click", (e) => {
-      script.hidden = !script.hidden;
-      e.target.textContent = script.hidden ? "Script" : "Hide script";
     });
+    toggle.addEventListener("click", () => showScript(script.hidden));
+    audio.addEventListener("play", () => showScript(true));
+    audio.addEventListener("timeupdate", () => highlight(script, partAt(book.timings, audio.currentTime)));
     node.querySelector(".rename").addEventListener("click", async () => {
       const title = prompt("New title", book.title);
       if (title === null || !title.trim()) return;

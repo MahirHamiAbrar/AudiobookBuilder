@@ -1,6 +1,6 @@
 import pytest
 
-from app.voices import LANGUAGES, SAMPLE_LINES, get_voice, voices_for
+from app.voices import VOICES, get_voice, voices_for
 
 
 def test_four_voices_per_language():
@@ -19,5 +19,14 @@ def test_get_voice_and_unknown_voice():
         get_voice("nobody")
 
 
-def test_every_language_has_a_sample_line():
-    assert set(SAMPLE_LINES) == set(LANGUAGES)
+def test_every_voice_has_its_own_greeting():
+    samples = [v.sample for v in VOICES]
+    assert all(s.strip() for s in samples)
+    assert len(set(samples)) == len(samples)
+
+
+def test_bangla_greetings_mix_salam_and_neutral_and_avoid_nomoshkar():
+    bangla = [v.sample for v in VOICES if v.language == "bn"]
+    assert not any("নমস্কার" in s for s in bangla)
+    with_salam = [s for s in bangla if "সালাম" in s]
+    assert 0 < len(with_salam) < len(bangla)

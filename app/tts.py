@@ -73,7 +73,19 @@ class FakeEngine:
         return (0.05 * np.sin(2 * np.pi * 220 * t)).astype(np.float32)
 
 
-def stitch(waves: list[np.ndarray], sample_rate: int, pause: float = 0.45) -> np.ndarray:
+PAUSE = 0.45   # seconds of silence between parts
+
+
+def chunk_starts(waves: list[np.ndarray], sample_rate: int, pause: float = PAUSE) -> list[float]:
+    """Start time of each part inside the stitched audio, used to highlight the transcript."""
+    starts, t = [], 0.0
+    for wave in waves:
+        starts.append(t)
+        t += len(wave) / sample_rate + pause
+    return starts
+
+
+def stitch(waves: list[np.ndarray], sample_rate: int, pause: float = PAUSE) -> np.ndarray:
     """Join chunk audio with a short silence between chunks."""
     if not waves:
         return np.zeros(0, dtype=np.float32)

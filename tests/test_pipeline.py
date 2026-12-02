@@ -33,6 +33,7 @@ def test_pipeline_narrates_speaks_every_chunk_and_saves(parts):
     book = store.get_book(book_id)
     assert book["title"] == "Greeting" and book["chunks"] == ["Hello.", "World."]
     assert book["duration"] == pytest.approx((50 + 45 + 50) / 100)
+    assert book["timings"] == pytest.approx([0.0, 0.95])
 
 
 def test_user_title_wins(parts):

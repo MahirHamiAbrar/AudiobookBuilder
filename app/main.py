@@ -160,6 +160,15 @@ def create_app(store=None, llm=None, engine=None) -> FastAPI:
         if not store.delete_book(book_id):
             raise HTTPException(404, "Audiobook not found")
 
+    @app.middleware("http")
+    async def no_stale_frontend(request, call_next):
+        # The static files carry no Cache-Control, so browsers may reuse an old app.js after an update.
+        # no-cache makes them revalidate every time (a cheap 304 when nothing changed).
+        response = await call_next(request)
+        if not request.url.path.startswith("/api/"):
+            response.headers["Cache-Control"] = "no-cache"
+        return response
+
     app.mount("/", StaticFiles(directory=STATIC, html=True), name="static")
     return app
 

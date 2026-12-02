@@ -91,6 +91,27 @@ def test_limits(client, monkeypatch):
     assert build(client, text="123456").status_code == 413
 
 
+def test_revoice_makes_a_new_copy(client):
+    book_id = wait_for(client, build(client, title="Notes").json()["job_id"])["book_id"]
+    r = client.post(f"/api/books/{book_id}/revoice", json={"voice": "real_libritts_r/3307"})
+    assert r.status_code == 202
+    job = wait_for(client, r.json()["job_id"])
+    assert job["status"] == "done" and job["book_id"] != book_id
+    titles = sorted(b["title"] for b in client.get("/api/books").json())
+    assert titles == ["Notes", "Notes (US male)"]
+
+
+@pytest.mark.parametrize("voice, expected", [("real_banglabox/bb_spk01", 422), ("nobody", 422)])
+def test_revoice_rejects_bad_voices(client, voice, expected):
+    book_id = wait_for(client, build(client).json()["job_id"])["book_id"]
+    r = client.post(f"/api/books/{book_id}/revoice", json={"voice": voice})
+    assert r.status_code == expected
+
+
+def test_revoice_unknown_book(client):
+    assert client.post("/api/books/nope/revoice", json={"voice": EN_VOICE}).status_code == 404
+
+
 def test_unknown_job(client):
     assert client.get("/api/jobs/nope").status_code == 404
 

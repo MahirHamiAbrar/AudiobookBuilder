@@ -112,8 +112,19 @@ def test_build_play_read_script_and_delete(browser, server):
     assert "now" in lines[1].get_attribute("class")
     assert browser.execute_script("return arguments[0].currentTime", book.find_element(By.TAG_NAME, "audio")) > 0
 
-    book.find_element(By.CSS_SELECTOR, ".del").click()
-    browser.switch_to.alert.accept()
+    book.find_element(By.CSS_SELECTOR, ".change").click()
+    options = book.find_elements(By.CSS_SELECTOR, ".revoice select option")
+    assert len(options) == 3 and "US female" not in [o.text.split(",")[0] for o in options]   # same language, other voices
+    options[0].click()
+    book.find_element(By.CSS_SELECTOR, ".revoice button").click()
+    wait(browser, 30).until(lambda d: len(d.find_elements(By.CSS_SELECTOR, "#books .book")) == 2)
+    titles = [t.text for t in browser.find_elements(By.CSS_SELECTOR, "#books .book-title")]
+    assert "Tea notes" in titles and any(t.startswith("Tea notes (") for t in titles)
+
+    for _ in range(2):
+        browser.find_element(By.CSS_SELECTOR, "#books .book .del").click()
+        browser.switch_to.alert.accept()
+        time.sleep(0.5)
     wait(browser).until(lambda d: not d.find_elements(By.CSS_SELECTOR, "#books .book"))
 
 

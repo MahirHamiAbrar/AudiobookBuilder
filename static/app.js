@@ -153,6 +153,18 @@ function showProgress(job) {
   $("fill").style.width = `${Math.round(share * 100)}%`;
 }
 
+/* poll a job until it finishes; resolves with the finished job or throws its error */
+async function waitForJob(jobId, onProgress) {
+  let job;
+  do {
+    await new Promise((r) => setTimeout(r, 700));
+    job = await api(`/api/jobs/${jobId}`);
+    if (job.status === "running") onProgress(job);
+  } while (job.status === "queued" || job.status === "running");
+  if (job.status === "failed") throw new Error(job.message);
+  return job;
+}
+
 async function build() {
   if ($("go").disabled) return;
   state.busy = true;
@@ -170,13 +182,7 @@ async function build() {
     const { job_id, characters } = await api("/api/jobs", { method: "POST", body: form });
     setStatus(`Working on ${characters.toLocaleString()} characters of text`);
     showProgress({ stage: "writing", done: 0, total: 0 });
-    let job;
-    do {
-      await new Promise((r) => setTimeout(r, 700));
-      job = await api(`/api/jobs/${job_id}`);
-      if (job.status === "running") showProgress(job);
-    } while (job.status === "queued" || job.status === "running");
-    if (job.status === "failed") throw new Error(job.message);
+    const job = await waitForJob(job_id, showProgress);
     showProgress(job);
     setStatus("Done. Your audiobook is in the library below.");
     await loadBooks(job.book_id);
@@ -274,6 +280,7 @@ async function loadBooks(freshId) {
       catch (error) { setStatus(error.message, true); }
       loadBooks();
     });
+    setUpRevoice(node, book);
     node.querySelector(".del").addEventListener("click", async () => {
       if (!confirm(`Delete "${book.title}"? The audio file will be removed too.`)) return;
       try { await api(`/api/books/${book.id}`, { method: "DELETE" }); }
@@ -282,6 +289,37 @@ async function loadBooks(freshId) {
     });
     box.appendChild(node);
   }
+}
+
+/* record the same transcript again with another voice of the same language, as a new copy */
+function setUpRevoice(node, book) {
+  const box = node.querySelector(".revoice");
+  const select = box.querySelector("select");
+  const button = box.querySelector("button");
+  const status = box.querySelector(".rv-status");
+  for (const voice of (state.voices[book.language] || []).filter((v) => v.id !== book.voice)) {
+    const option = document.createElement("option");
+    option.value = voice.id;
+    option.textContent = `${voice.label}, ${voice.description.toLowerCase()}`;
+    select.appendChild(option);
+  }
+  node.querySelector(".change").addEventListener("click", () => { box.hidden = !box.hidden; });
+  button.addEventListener("click", async () => {
+    button.disabled = select.disabled = true;
+    status.className = "rv-status";
+    status.textContent = "Starting";
+    try {
+      const { job_id } = await api(`/api/books/${book.id}/revoice`, {
+        method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ voice: select.value }),
+      });
+      const job = await waitForJob(job_id, (j) => { status.textContent = j.message; });
+      await loadBooks(job.book_id);
+    } catch (error) {
+      status.className = "rv-status err";
+      status.textContent = error.message;
+      button.disabled = select.disabled = false;
+    }
+  });
 }
 
 /* start */

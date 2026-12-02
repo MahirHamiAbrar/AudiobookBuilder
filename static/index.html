@@ -107,12 +107,19 @@
       <div class="actions">
         <a class="link dl">Download</a>
         <button class="link toggle">Transcript</button>
+        <button class="link change">Change voice</button>
         <button class="link rename">Rename</button>
         <button class="link del">Delete</button>
       </div>
     </div>
     <p class="meta"></p>
     <audio controls preload="none"></audio>
+    <div class="revoice" hidden>
+      <span class="rv-label">Record this transcript again with</span>
+      <select aria-label="New voice"></select>
+      <button class="rv-go" type="button">Re-record</button>
+      <span class="rv-status" aria-live="polite">A new copy is saved, this one stays.</span>
+    </div>
     <div class="script" hidden></div>
   </article>
 </template>

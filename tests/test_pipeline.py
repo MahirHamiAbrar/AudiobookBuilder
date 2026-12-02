@@ -84,3 +84,55 @@ def test_job_manager_reports_failures(parts):
     job = store.get_job(job_id)
     assert job["status"] == "failed" and "quota exceeded" in job["message"]
     manager.shutdown()
+
+
+def test_revoice_reuses_the_transcript_with_a_new_voice(parts):
+    llm, engine, store = parts
+    pipeline = AudiobookPipeline(llm, engine, store)
+    original = pipeline.run("j1", make_request())
+    copy_id = pipeline.revoice("j2", original, "real_libritts_r/3307")
+    assert llm.generate.call_count == 1                     # no second Gemini call
+    copy, first = store.get_book(copy_id), store.get_book(original)
+    assert first is not None and copy_id != original
+    assert copy["chunks"] == first["chunks"] and copy["voice"] == "real_libritts_r/3307"
+    assert copy["title"] == "Greeting (US male)" and copy["mode"] == first["mode"]
+    assert copy["timings"] == pytest.approx([0.0, 0.95])
+    engine.speak.assert_called_with("World.", "real_libritts_r/3307", "en", 1.0)
+
+
+def test_revoice_does_not_stack_voice_names_in_the_title(parts):
+    pipeline = AudiobookPipeline(*parts)
+    first = pipeline.revoice("j2", pipeline.run("j1", make_request()), "real_libritts_r/3307")
+    second = pipeline.revoice("j3", first, "real_libritts_r/7839", speed=0.9)
+    book = parts[2].get_book(second)
+    assert book["title"] == "Greeting (UK female)" and book["speed"] == 0.9
+
+
+def test_revoice_only_records_and_saves(parts):
+    listener = MagicMock()
+    pipeline = AudiobookPipeline(*parts)
+    book_id = pipeline.run("j1", make_request())
+    pipeline.subscribe(listener)
+    pipeline.revoice("j2", book_id, "real_libritts_r/3307")
+    assert [c.args[1] for c in listener.on_progress.call_args_list] == ["recording", "recording", "saving"]
+
+
+def test_revoice_keeps_the_language_and_needs_a_book(parts):
+    pipeline = AudiobookPipeline(*parts)
+    book_id = pipeline.run("j1", make_request())
+    with pytest.raises(ValueError, match="same language"):
+        pipeline.revoice("j2", book_id, "real_banglabox/bb_spk01")
+    with pytest.raises(ValueError, match="not found"):
+        pipeline.revoice("j3", "missing", "real_libritts_r/3307")
+
+
+def test_job_manager_runs_revoice_jobs(parts):
+    llm, engine, store = parts
+    pipeline = AudiobookPipeline(llm, engine, store)
+    manager = JobManager(pipeline, store)
+    book_id = pipeline.run("j1", make_request())
+    job_id, future = manager.submit_revoice(book_id, "real_libritts_r/5181")
+    future.result(timeout=5)
+    job = store.get_job(job_id)
+    assert job["status"] == "done" and store.get_book(job["book_id"])["voice"] == "real_libritts_r/5181"
+    manager.shutdown()

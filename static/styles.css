@@ -111,6 +111,15 @@ input[type=range] { width: 100%; accent-color: var(--hi); }
 .book audio { width: 100%; height: 36px; }
 .script { margin-top: 14px; padding: 12px 12px; background: var(--field); border-left: 2px solid var(--hi);
   font: 16px/1.75 "Hind Siliguri", "IBM Plex Sans", sans-serif; max-height: 360px; overflow: auto; }
+.revoice { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-top: 12px; padding: 12px 14px;
+  background: var(--field); border: 1px solid var(--rule); border-radius: 6px; font-size: 14px; }
+.revoice select { width: auto; flex: 0 1 260px; border: 1px solid var(--rule); border-radius: 4px; padding: 5px 8px; background: var(--paper); font-size: 14px; }
+.rv-label { color: var(--soft); }
+.rv-go { border: 0; background: var(--ink); color: var(--paper); border-radius: 999px; padding: 6px 18px; font: 500 14px "IBM Plex Sans"; cursor: pointer; }
+.rv-go:hover { background: var(--hi); }
+.rv-go:disabled { opacity: .4; cursor: default; }
+.rv-status { color: var(--soft); font-size: 13px; }
+.rv-status.err { color: var(--hi); }
 .script { position: relative; }
 .script p { margin: 0 0 6px; padding: 2px 8px; border-radius: 4px; cursor: pointer; transition: background .2s, color .2s; color: var(--soft); }
 .script p:hover { color: var(--ink); }

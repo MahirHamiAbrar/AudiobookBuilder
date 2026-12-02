@@ -16,7 +16,7 @@ from .narration import MODES, FakeLLMClient, GeminiClient, NarrationError
 from .pipeline import AudiobookPipeline, BuildRequest, LogProgressListener, StoreProgressListener
 from .store import Store
 from .tts import FakeEngine, OrusEngine, to_wav_bytes
-from .voices import LANGUAGES, SAMPLE_LINES, get_voice, voices_for
+from .voices import LANGUAGES, get_voice, voices_for
 
 STATIC = Path(__file__).resolve().parent.parent / "static"
 
@@ -76,7 +76,7 @@ def create_app(store=None, llm=None, engine=None) -> FastAPI:
             chosen = get_voice(voice)
         except ValueError as error:
             raise HTTPException(404, str(error))
-        wave = engine.speak(SAMPLE_LINES[chosen.language], chosen.id, chosen.language, min(1.3, max(0.7, speed)))
+        wave = engine.speak(chosen.sample, chosen.id, chosen.language, min(1.3, max(0.7, speed)))
         return Response(to_wav_bytes(wave, engine.sample_rate), media_type="audio/wav")
 
     @app.post("/api/jobs", status_code=202)

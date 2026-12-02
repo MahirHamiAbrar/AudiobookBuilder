@@ -10,7 +10,7 @@ from typing import Protocol
 
 from .narration import LLMClient, make_strategy
 from .store import Store
-from .tts import SpeechEngine, stitch, to_wav_bytes
+from .tts import SpeechEngine, chunk_starts, stitch, to_wav_bytes
 from .voices import get_voice
 
 log = logging.getLogger("audiobook")
@@ -82,4 +82,5 @@ class AudiobookPipeline:
                 "mode": request.mode, "language": request.language, "voice": voice.id,
                 "speed": request.speed, "instructions": request.instructions}
         return self.store.add_book(meta, narration.chunks, len(audio) / self.engine.sample_rate,
-                                   to_wav_bytes(audio, self.engine.sample_rate))
+                                   to_wav_bytes(audio, self.engine.sample_rate),
+                                   timings=chunk_starts(waves, self.engine.sample_rate))

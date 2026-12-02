@@ -109,8 +109,11 @@ input[type=range] { width: 100%; accent-color: var(--hi); }
 .actions { display: flex; gap: 14px; }
 .meta { font: 12px "IBM Plex Mono", monospace; color: var(--soft); margin: 4px 0 10px; }
 .book audio { width: 100%; height: 36px; }
-.script { margin-top: 14px; padding: 16px 20px; background: var(--field); border-left: 2px solid var(--hi);
+.script { margin-top: 14px; padding: 12px 12px; background: var(--field); border-left: 2px solid var(--hi);
   font: 16px/1.75 "Hind Siliguri", "IBM Plex Sans", sans-serif; max-height: 360px; overflow: auto; }
-.script p { margin: 0 0 10px; }
+.script { position: relative; }
+.script p { margin: 0 0 6px; padding: 2px 8px; border-radius: 4px; cursor: pointer; transition: background .2s, color .2s; color: var(--soft); }
+.script p:hover { color: var(--ink); }
+.script p.now { background: var(--tint); color: var(--ink); box-shadow: inset 3px 0 0 var(--hi); }
 .empty { color: var(--soft); font-style: italic; font-family: Fraunces, serif; border-top: 1px solid var(--rule); padding-top: 16px; }
 footer { margin-top: 48px; font-size: 13px; color: var(--soft); }

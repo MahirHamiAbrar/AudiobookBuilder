@@ -29,7 +29,8 @@ CREATE TABLE IF NOT EXISTS books (
     chunks TEXT NOT NULL,            -- JSON list of narration chunks
     duration REAL NOT NULL,
     audio_file TEXT NOT NULL,
-    created_at TEXT NOT NULL
+    created_at TEXT NOT NULL,
+    timings TEXT NOT NULL DEFAULT '[]'   -- JSON list: start second of each chunk
 );
 """
 
@@ -48,6 +49,9 @@ class Store:
         self._lock = threading.Lock()
         with self._lock:
             self._db.executescript(SCHEMA)
+            columns = {row[1] for row in self._db.execute("PRAGMA table_info(books)")}
+            if "timings" not in columns:   # database made before timings existed
+                self._db.execute("ALTER TABLE books ADD COLUMN timings TEXT NOT NULL DEFAULT '[]'")
             # a job that was running when the server stopped will never finish
             self._db.execute("UPDATE jobs SET status='failed', message='Interrupted by a server restart' "
                              "WHERE status IN ('queued', 'running')")
@@ -83,23 +87,35 @@ class Store:
         return dict(row) if row else None
 
     # books
-    def add_book(self, meta: dict, chunks: list[str], duration: float, wav: bytes) -> str:
+    def add_book(self, meta: dict, chunks: list[str], duration: float, wav: bytes,
+                 timings: list[float] | None = None) -> str:
         book_id = uuid.uuid4().hex[:12]
         audio_file = f"{book_id}.wav"
         (self.library / audio_file).write_bytes(wav)
         self._run(
             "INSERT INTO books (id, title, source_name, mode, language, voice, speed, instructions, chunks, "
-            "duration, audio_file, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+            "duration, audio_file, created_at, timings) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
             (book_id, meta["title"], meta["source_name"], meta["mode"], meta["language"], meta["voice"],
              meta["speed"], meta.get("instructions", ""), json.dumps(chunks, ensure_ascii=False),
-             round(duration, 2), audio_file, _now()))
+             round(duration, 2), audio_file, _now(), json.dumps([round(t, 2) for t in timings or []])))
         return book_id
 
     @staticmethod
     def _book(row: sqlite3.Row) -> dict:
         book = dict(row)
         book["chunks"] = json.loads(book["chunks"])
+        book["timings"] = json.loads(book["timings"]) or Store._estimate(book["chunks"], book["duration"])
         return book
+
+    @staticmethod
+    def _estimate(chunks: list[str], duration: float) -> list[float]:
+        """Rough start times from text length, for books saved before timings were recorded."""
+        total = sum(len(c) for c in chunks) or 1
+        starts, done = [], 0
+        for chunk in chunks:
+            starts.append(round(duration * done / total, 2))
+            done += len(chunk)
+        return starts
 
     def list_books(self) -> list[dict]:
         rows = self._run("SELECT * FROM books ORDER BY created_at DESC, rowid DESC").fetchall()

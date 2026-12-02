@@ -107,6 +107,11 @@ def test_build_play_read_script_and_delete(browser, server):
     book.find_element(By.CSS_SELECTOR, ".toggle").click()
     assert "Camellia sinensis" in book.find_element(By.CSS_SELECTOR, ".script").text
 
+    lines = book.find_elements(By.CSS_SELECTOR, ".script p")
+    lines[1].click()
+    assert "now" in lines[1].get_attribute("class")
+    assert browser.execute_script("return arguments[0].currentTime", book.find_element(By.TAG_NAME, "audio")) > 0
+
     book.find_element(By.CSS_SELECTOR, ".del").click()
     browser.switch_to.alert.accept()
     wait(browser).until(lambda d: not d.find_elements(By.CSS_SELECTOR, "#books .book"))

@@ -49,3 +49,28 @@ def test_data_survives_a_restart_and_stale_jobs_fail(tmp_path):
     reopened = Store(tmp_path)
     assert reopened.get_book(book_id)["title"] == "My Book"
     assert reopened.get_job(job_id)["status"] == "failed"
+
+
+def test_timings_are_saved_with_the_book(tmp_path):
+    store = Store(tmp_path)
+    book_id = store.add_book(META, ["one", "two"], 3.0, b"", timings=[0.0, 1.456])
+    assert store.get_book(book_id)["timings"] == [0.0, 1.46]
+
+
+def test_books_without_timings_get_an_estimate_by_length(tmp_path):
+    store = Store(tmp_path)
+    book_id = store.add_book(META, ["aaaa", "bbbbbbbbbbbb"], 8.0, b"")
+    assert store.get_book(book_id)["timings"] == [0.0, 2.0]
+
+
+def test_old_databases_gain_the_timings_column(tmp_path):
+    import sqlite3
+    db = sqlite3.connect(tmp_path / "audiobooks.db")
+    db.execute("CREATE TABLE books (id TEXT PRIMARY KEY, title TEXT NOT NULL, source_name TEXT NOT NULL, "
+               "mode TEXT NOT NULL, language TEXT NOT NULL, voice TEXT NOT NULL, speed REAL NOT NULL, "
+               "instructions TEXT NOT NULL DEFAULT '', chunks TEXT NOT NULL, duration REAL NOT NULL, "
+               "audio_file TEXT NOT NULL, created_at TEXT NOT NULL)")
+    db.execute("INSERT INTO books VALUES ('old', 'Old', 'a.txt', 'verbatim', 'bn', 'v', 1, '', '[\"ab\", \"ab\"]', 4, 'old.wav', '2026')")
+    db.commit()
+    db.close()
+    assert Store(tmp_path).get_book("old")["timings"] == [0.0, 2.0]

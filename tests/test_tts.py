@@ -6,7 +6,7 @@ import numpy as np
 import pytest
 import soundfile as sf
 
-from app.tts import FakeEngine, ModelUnavailableError, OrusEngine, stitch, to_wav_bytes
+from app.tts import FakeEngine, ModelUnavailableError, OrusEngine, chunk_starts, stitch, to_wav_bytes
 
 
 def test_stitch_puts_silence_between_chunks():
@@ -14,6 +14,15 @@ def test_stitch_puts_silence_between_chunks():
     joined = stitch([a, b], sample_rate=100, pause=0.1)
     assert len(joined) == 10 + 10 + 5
     assert not joined[10:20].any()
+
+
+def test_chunk_starts_match_the_stitched_audio():
+    waves = [np.ones(10), np.ones(5), np.ones(3)]
+    starts = chunk_starts(waves, sample_rate=100, pause=0.1)
+    assert starts == pytest.approx([0.0, 0.2, 0.35])
+    joined = stitch(waves, 100, pause=0.1)
+    assert joined[int(starts[1] * 100)] == 1 and joined[int(starts[1] * 100) - 1] == 0
+    assert chunk_starts([], 100) == []
 
 
 def test_stitch_single_and_empty():

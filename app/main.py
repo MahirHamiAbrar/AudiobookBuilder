@@ -25,6 +25,11 @@ class Rename(BaseModel):
     title: str
 
 
+class Revoice(BaseModel):
+    voice: str
+    speed: float | None = None
+
+
 def default_services():
     store = Store(config.DATA_DIR)
     if config.FAKE_MODE:
@@ -129,6 +134,19 @@ def create_app(store=None, llm=None, engine=None) -> FastAPI:
         book_or_404(book_id)
         store.rename_book(book_id, title)
         return store.get_book(book_id)
+
+    @app.post("/api/books/{book_id}/revoice", status_code=202)
+    def revoice(book_id: str, body: Revoice):
+        found = book_or_404(book_id)
+        try:
+            voice = get_voice(body.voice)
+        except ValueError as error:
+            raise HTTPException(422, str(error))
+        if voice.language != found["language"]:
+            raise HTTPException(422, "Pick a voice that speaks the same language as the audiobook.")
+        speed = min(1.3, max(0.7, body.speed)) if body.speed else None
+        job_id, _ = manager.submit_revoice(book_id, voice.id, speed)
+        return {"job_id": job_id}
 
     @app.get("/api/books/{book_id}/audio")
     def audio(book_id: str, download: bool = False):

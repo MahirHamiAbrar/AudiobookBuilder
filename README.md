@@ -25,7 +25,10 @@ This project was built for the CSE 3206 (Software Engineering Sessional) capston
   voice to hear a short sample before you choose.
 - **Speed control** from 0.7x to 1.3x (0.93x sounds the most natural).
 - **Live progress** while the script is written and each part is recorded.
-- **Library** that survives restarts: play, download, read the script, rename or delete each audiobook.
+- **Library** that survives restarts: play, download, rename or delete each audiobook.
+- **Follow along**: the transcript highlights the part being spoken, and clicking a line plays from there.
+- **Change voice**: record the same transcript again with another voice of the same language. A new copy is saved
+  and Gemini is not called again.
 
 ## How it works
 
@@ -128,6 +131,7 @@ FastAPI publishes interactive documentation at http://localhost:8000/docs.
 | GET | `/api/jobs/{id}` | job status and progress |
 | GET | `/api/books` | the library |
 | GET / PATCH / DELETE | `/api/books/{id}` | read, rename or delete an audiobook |
+| POST | `/api/books/{id}/revoice` | re-record with another voice of the same language, as a new copy |
 | GET | `/api/books/{id}/audio` | stream the WAV, add `?download=true` to save it |
 
 ## Licence notes

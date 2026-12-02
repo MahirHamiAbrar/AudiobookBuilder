@@ -120,6 +120,12 @@ def test_frontend_is_served(client):
     assert "Audiobook" in client.get("/").text
 
 
+def test_browsers_always_recheck_the_frontend_files(client):
+    for path in ("/", "/app.js", "/styles.css"):
+        assert client.get(path).headers["cache-control"] == "no-cache"
+    assert "cache-control" not in client.get("/api/voices").headers
+
+
 def test_default_services_pick_fakes_or_real(tmp_path, monkeypatch):
     from app import config, main
     from app.tts import OrusEngine

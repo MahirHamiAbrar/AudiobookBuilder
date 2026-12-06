@@ -4,6 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Audiobook Builder</title>
+<script>
+  /* apply a saved theme before the page paints; "auto" (no attribute) follows the system */
+  try { const t = localStorage.getItem("theme"); if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; } catch (_) {}
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500&family=Public+Sans:wght@400;500;600&family=Hind+Siliguri:wght@400;500;600&family=IBM+Plex+Mono&display=swap" rel="stylesheet">
@@ -17,6 +21,11 @@
   </div>
   <div class="top-tools">
     <span class="engine" id="engine">Connecting</span>
+    <span class="seg seg-sm" id="theme" role="radiogroup" aria-label="Colour theme">
+      <button type="button" data-v="auto" role="radio" aria-checked="true">Auto</button>
+      <button type="button" data-v="light" role="radio" aria-checked="false">Light</button>
+      <button type="button" data-v="dark" role="radio" aria-checked="false">Dark</button>
+    </span>
   </div>
 </header>
 

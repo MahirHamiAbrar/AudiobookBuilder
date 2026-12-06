@@ -1,4 +1,5 @@
-/* One stylesheet, two themes. Each colour token holds its light and dark value; color-scheme picks one. */
+/* One stylesheet, two themes. Each colour token holds its light and dark value; color-scheme picks one.
+   No data-theme attribute = follow the system. data-theme="light" or "dark" = the user's saved choice. */
 :root {
   color-scheme: light dark;
   --bg:          light-dark(#f6f6f3, #111312);
@@ -20,6 +21,8 @@
   --mono: "IBM Plex Mono", ui-monospace, monospace;
   --r: 6px;
 }
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="dark"] { color-scheme: dark; }
 
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }

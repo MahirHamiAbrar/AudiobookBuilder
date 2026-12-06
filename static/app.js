@@ -4,6 +4,15 @@ const LANG_NAMES = { bn: "Bangla", en: "English" };
 let sampleAudio = null;
 const EMPTY_LIBRARY = `<p class="empty">Nothing here yet. Finished audiobooks are kept here, even after you close the page.</p>`;
 
+/* theme: auto follows the system; light or dark is saved in this browser */
+function setTheme(choice) {
+  if (choice === "auto") delete document.documentElement.dataset.theme;
+  else document.documentElement.dataset.theme = choice;
+  try { choice === "auto" ? localStorage.removeItem("theme") : localStorage.setItem("theme", choice); } catch (_) { /* storage blocked */ }
+  for (const b of $("theme").children) b.setAttribute("aria-checked", b.dataset.v === choice);
+}
+for (const b of $("theme").children) b.addEventListener("click", () => setTheme(b.dataset.v));
+setTheme(document.documentElement.dataset.theme || "auto");
 
 async function api(path, options) {
   const response = await fetch(path, options);

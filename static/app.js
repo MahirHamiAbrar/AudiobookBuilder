@@ -2,6 +2,8 @@ const $ = (id) => document.getElementById(id);
 const state = { file: null, mode: "verbatim", lang: "bn", voice: null, voices: {}, modes: [], info: null, busy: false };
 const LANG_NAMES = { bn: "Bangla", en: "English" };
 let sampleAudio = null;
+const EMPTY_LIBRARY = `<p class="empty">Nothing here yet. Finished audiobooks are kept here, even after you close the page.</p>`;
+
 
 async function api(path, options) {
   const response = await fetch(path, options);
@@ -150,7 +152,7 @@ function showProgress(job) {
   $("recCount").textContent = job.total ? `${Math.min(job.done + (job.stage === "recording" ? 1 : 0), job.total)} of ${job.total}` : "";
   const share = job.stage === "done" ? 1 : job.stage === "saving" ? 0.95
     : job.stage === "recording" ? 0.15 + 0.8 * (job.done / Math.max(1, job.total)) : 0.06;
-  $("fill").style.width = `${Math.round(share * 100)}%`;
+  $("fill").style.width = $("pct").textContent = `${Math.round(share * 100)}%`;
 }
 
 /* poll a job until it finishes; resolves with the finished job or throws its error */
@@ -184,7 +186,7 @@ async function build() {
     showProgress({ stage: "writing", done: 0, total: 0 });
     const job = await waitForJob(job_id, showProgress);
     showProgress(job);
-    setStatus("Done. Your audiobook is in the library below.");
+    setStatus("Done. Your audiobook is in the library.");
     await loadBooks(job.book_id);
     setTimeout(() => { $("progress").hidden = true; }, 2500);
   } catch (error) {
@@ -238,7 +240,7 @@ async function loadBooks(freshId) {
   const box = $("books");
   box.innerHTML = "";
   if (!books.length) {
-    box.innerHTML = `<p class="empty">Finished audiobooks will be kept here, even after you close the page.</p>`;
+    box.innerHTML = EMPTY_LIBRARY;
     return;
   }
   const modeLabel = Object.fromEntries(state.modes.map((m) => [m.key, m.label]));
@@ -329,12 +331,16 @@ function setUpRevoice(node, book) {
     state.modes = state.info.modes;
     $("formats").textContent = `TXT, Markdown or PDF, up to ${state.info.max_upload_mb} MB`;
     const real = state.info.narrator === "GeminiClient" && state.info.engine === "OrusEngine";
-    $("engine").textContent = real ? "Gemini + Orus TTS ready" : "Demo mode: placeholder narration";
-    $("engine").className = "pill " + (real ? "ok" : "warn");
+    $("engine").textContent = real ? "Gemini + Orus TTS ready" : "Demo mode";
+    $("engine").title = real ? "" : "Placeholder narration and a test tone instead of speech";
+    $("engine").className = "engine " + (real ? "ok" : "warn");
     renderModes();
     await Promise.all([loadVoices(), api("/api/voices?language=en").then((v) => { state.voices.en = v; })]);
     await loadBooks();
   } catch (error) {
     setStatus("Could not reach the server: " + error.message, true);
+    $("engine").textContent = "Server unreachable";
+    $("engine").className = "engine warn";
+    $("books").innerHTML = "";
   }
 })();

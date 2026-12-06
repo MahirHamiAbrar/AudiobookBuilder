@@ -29,6 +29,8 @@ This project was built for the CSE 3206 (Software Engineering Sessional) capston
 - **Follow along**: the transcript highlights the part being spoken, and clicking a line plays from there.
 - **Change voice**: record the same transcript again with another voice of the same language. A new copy is saved
   and Gemini is not called again.
+- **Light and dark themes**: follows the system setting by default. The Auto / Light / Dark switch in the top bar
+  overrides it and is remembered in the browser.
 
 ## How it works
 

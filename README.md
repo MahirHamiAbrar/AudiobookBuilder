@@ -98,7 +98,7 @@ pip install torch --index-url https://download.pytorch.org/whl/cpu
 
 ### 3. Download the Orus TTS model
 
-Orus TTS 1.0 Mini Beta is in a private beta and is not part of this repository. Once you have access:
+Orus TTS 1.0 Mini Beta is not stored in this repository. Download it from Hugging Face:
 
 ```bash
 hf download orus-research/Orus-TTS-1.0-Mini-Beta --local-dir models/orus
@@ -234,8 +234,8 @@ push to `main` and on every pull request, and fails below 90% coverage.
 
 ## About
 
-Audiobook Builder was built for the CSE 3206 (Software Engineering Sessional) capstone at RUET. Orus TTS was trained
-as part of the author's CSE 3200 research project.
+Audiobook Builder is part of the CSE 3200 research project at RUET, built on the Orus TTS model trained in the same
+project.
 
-The application code in this repository is the author's own. Orus TTS 1.0 Mini Beta is a private beta model that
-is not redistributed here; its training data credits are listed on its model card.
+The application code in this repository is our own. Orus TTS 1.0 Mini Beta is published
+separately on Hugging Face; its training data credits are listed on its model card.
